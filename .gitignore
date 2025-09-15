@@ -1,0 +1,13 @@
+# Node
+node_modules
+dist
+coverage
+.env
+# Prisma
+prisma/*.db
+# OS
+.DS_Store
+Thumbs.db
+# Angular
+web/.angular
+web/.cache
