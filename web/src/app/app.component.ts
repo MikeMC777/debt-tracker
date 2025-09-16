@@ -1,13 +1,17 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { NavbarComponent } from './shared/navbar/navbar.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.scss'
+  imports: [RouterOutlet, NavbarComponent],
+  template: `
+    <app-navbar></app-navbar>
+    <main class="container">
+      <router-outlet></router-outlet>
+    </main>
+  `,
+  styles: [`.container{max-width:980px;mrgin:16px auto;padding:0 12px;}`]
 })
-export class AppComponent {
-  title = 'web';
-}
+export class AppComponent {}
