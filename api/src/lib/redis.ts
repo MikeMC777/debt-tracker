@@ -15,22 +15,20 @@ class MemoryCache implements Cache {
     if (Date.now() > e.exp) { this.store.delete(k); return null; }
     return e.v;
   }
-  async setex(k: string, ttl: number, v: string) { this.store.set(k, { v, exp: Date.now()+ttl*1000 }); }
+  async setex(k: string, ttl: number, v: string) { this.store.set(k, { v, exp: Date.now() + ttl * 1000 }); }
   async del(k: string) { this.store.delete(k); }
 }
 
 let client: Cache;
 
 try {
-  const r = new Redis(env.REDIS_URL, { lazyConnect: true, maxRetriesPerRequest: 1 });
-  await r.connect();
+  const r = new Redis(env.REDIS_URL);
+  r.on('error', () => {});
   client = {
     async get(k){ return r.get(k); },
     async setex(k,ttl,v){ await r.setex(k, ttl, v); },
-    async del(k){ await r.del(k); },
+    async del(k){ await r.del(k); }
   };
-  // @ts-ignore
-  r.on('error', () => {});
 } catch {
   client = new MemoryCache();
   console.log('Redis not available, using in-memory cache');
