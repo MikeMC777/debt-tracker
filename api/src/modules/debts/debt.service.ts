@@ -1,14 +1,20 @@
 import { PrismaClient, DebtStatus } from '@prisma/client';
+import { cache } from '../../lib/redis';
 const prisma = new PrismaClient();
 
 export async function listDebts(userId: string, status?: 'pending'|'paid') {
-  return prisma.debt.findMany({
+  const key = `debts:${userId}:${status ?? 'all'}`;
+  const cached = await cache.get(key);
+  if (cached) return JSON.parse(cached);
+  const data = await prisma.debt.findMany({
     where: {
       userId,
       ...(status ? { status: status === 'paid' ? DebtStatus.PAID : DebtStatus.PENDING } : {})
     },
     orderBy: { createdAt: 'desc' }
   });
+  await cache.setex(key, 60, JSON.stringify(data));
+  return data;
 }
 
 export async function getDebt(userId: string, id: string) {
@@ -19,7 +25,9 @@ export async function getDebt(userId: string, id: string) {
 
 export async function createDebt(userId: string, title: string, amountCents: number) {
   if (amountCents <= 0) throw { status: 400, message: 'amountCents must be > 0' };
-  return prisma.debt.create({ data: { userId, title, amountCents } });
+  const res = await prisma.debt.create({ data: { userId, title, amountCents } });
+  await cache.del(`debts:${userId}:all`); await cache.del(`debts:${userId}:pending`); await cache.del(`debts:${userId}:paid`);
+  return res;
 }
 
 export async function updateDebt(userId: string, id: string, patch: Partial<{title:string;amountCents:number}>) {
@@ -28,15 +36,21 @@ export async function updateDebt(userId: string, id: string, patch: Partial<{tit
   if (patch.amountCents !== undefined && patch.amountCents <= 0) {
     throw { status: 400, message: 'amountCents must be > 0' };
   }
-  return prisma.debt.update({ where: { id }, data: patch });
+  const res = await prisma.debt.update({ where: { id }, data: patch });
+  await cache.del(`debts:${userId}:all`); await cache.del(`debts:${userId}:pending`); await cache.del(`debts:${userId}:paid`);
+  return res;
 }
 
 export async function deleteDebt(userId: string, id: string) {
   await getDebt(userId, id);
-  return prisma.debt.delete({ where: { id } });
+  const res = await prisma.debt.delete({ where: { id } });
+  await cache.del(`debts:${userId}:all`); await cache.del(`debts:${userId}:pending`); await cache.del(`debts:${userId}:paid`);
+  return res;
 }
 
 export async function markPaid(userId: string, id: string) {
   await getDebt(userId, id);
-  return prisma.debt.update({ where: { id }, data: { status: DebtStatus.PAID, paidAt: new Date() } });
+  const res = await prisma.debt.update({ where: { id }, data: { status: DebtStatus.PAID, paidAt: new Date() } });
+  await cache.del(`debts:${userId}:all`); await cache.del(`debts:${userId}:pending`); await cache.del(`debts:${userId}:paid`);
+  return res;
 }
