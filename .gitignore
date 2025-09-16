@@ -11,3 +11,5 @@ Thumbs.db
 # Angular
 web/.angular
 web/.cache
+
+/generated/prisma
