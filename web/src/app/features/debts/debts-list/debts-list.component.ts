@@ -26,7 +26,7 @@ import { MatChipsModule } from '@angular/material/chips';
   </div>
 
   <mat-card *ngIf="summary">
-    <strong>Totales</strong> — Pendiente: {{summary.totalPending/100 | currency}} · Pagado: {{summary.totalPaid/100 | currency}}
+    <strong>Totales</strong> — Saldo pendiente: {{summary.totalPending/100 | currency}} · Deudas pagadas: {{summary.totalPaid/100 | currency}}
   </mat-card>
 
   <ng-container *ngIf="list?.length; else empty">

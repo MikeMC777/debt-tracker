@@ -15,7 +15,7 @@ import { RouterModule } from '@angular/router';
   imports: [CommonModule, ReactiveFormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule, RouterModule],
   template: `
   <mat-card>
-    <h2>{{isEdit ? 'Edit debt' : 'New debt'}}</h2>
+    <h2>{{isEdit ? 'Edit debt' : 'Nueva deuda'}}</h2>
     <form [formGroup]="form" (ngSubmit)="submit()">
       <mat-form-field appearance="outline" class="w">
         <mat-label>Título</mat-label>
